@@ -1,3 +1,21 @@
+resource "google_service_account" "example_instance" {
+  account_id   = "example-instance-sa"
+  display_name = "Example Instance Service Account"
+  project      = var.gcp.project
+}
+
+resource "google_project_iam_member" "example_instance_logging" {
+  project = var.gcp.project
+  role    = "roles/logging.logWriter"
+  member  = "serviceAccount:${google_service_account.example_instance.email}"
+}
+
+resource "google_project_iam_member" "example_instance_monitoring" {
+  project = var.gcp.project
+  role    = "roles/monitoring.metricWriter"
+  member  = "serviceAccount:${google_service_account.example_instance.email}"
+}
+
 resource "google_compute_instance" "example" {
   name                      = "example-instance"
   project                   = var.gcp.project
@@ -19,6 +37,10 @@ resource "google_compute_instance" "example" {
     }
   }
 
+  service_account {
+    email  = google_service_account.example_instance.email
+    scopes = ["cloud-platform"]
+  }
 }
 
 resource "google_compute_firewall" "allow_iap_ssh" {
