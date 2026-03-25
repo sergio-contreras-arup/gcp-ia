@@ -4,6 +4,7 @@ resource "google_compute_instance" "example" {
   zone                      = "${var.gcp.region}-a"
   machine_type              = "e2-micro"
   allow_stopping_for_update = true
+  deletion_protection       = true
   tags                      = ["allow-ssh"]
 
   boot_disk {
